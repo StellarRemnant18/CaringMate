@@ -6,6 +6,7 @@ import 'package:latlong2/latlong.dart';
 import '../config/geoapify_config.dart';
 import '../models/hospital_place.dart';
 import '../services/geoapify_places_service.dart';
+import 'hospital_detail_page.dart';
 
 class HospitalSearchPage extends StatefulWidget {
   const HospitalSearchPage({super.key});
@@ -389,7 +390,16 @@ class _HospitalSearchPageState extends State<HospitalSearchPage> {
                   ],
                 ),
               ),
-              const Icon(Icons.location_on_outlined, color: Colors.blue),
+              IconButton(
+                tooltip: 'Hospital details',
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => HospitalDetailPage(hospital: hospital),
+                  ),
+                ),
+                icon: const Icon(Icons.chevron_right_rounded, color: Colors.blue),
+              ),
             ],
           ),
         ),

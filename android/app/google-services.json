@@ -14,6 +14,22 @@
       },
       "oauth_client": [
         {
+          "client_id": "91950031723-00p66trisaa1ku6teq9eo2hja97gjkjo.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.carelder",
+            "certificate_hash": "acf318f97b24ec8b84a0a4206be458c69cb024e1"
+          }
+        },
+        {
+          "client_id": "91950031723-c6gr4214tt9gda174vgfro9v8pt4nta5.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.carelder",
+            "certificate_hash": "497237de426991dcc954bb0dbc7be4e5464fdca7"
+          }
+        },
+        {
           "client_id": "91950031723-bfp0dg6dl1osajgnpskarvllvp8893f5.apps.googleusercontent.com",
           "client_type": 3
         }

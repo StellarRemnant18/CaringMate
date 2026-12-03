@@ -9,6 +9,7 @@ Future<void> main() async {
 
   final controller = AppController();
 
+  await controller.loadPreferences();
   await FirebaseBootstrap.initialize(controller);
 
   runApp(AppScope(controller: controller, child: const CarelderApp()));

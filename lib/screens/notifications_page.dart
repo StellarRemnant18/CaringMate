@@ -22,6 +22,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
   String? _permissionError;
   bool _isLoadingPermission = true;
   bool _isRequestingPermission = false;
+  bool _onlyUnread = false;
 
   @override
   void initState() {
@@ -84,6 +85,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
     final notifications = app.notifications;
+    final visibleNotifications = _onlyUnread
+        ? notifications.where((item) => !item.isRead).toList()
+        : notifications;
 
     return Scaffold(
       appBar: AppBar(
@@ -107,6 +111,26 @@ class _NotificationsPageState extends State<NotificationsPage> {
         children: [
           _buildPermissionCard(),
           const SizedBox(height: 16),
+          if (notifications.isNotEmpty) ...[
+            SegmentedButton<bool>(
+              segments: [
+                ButtonSegment<bool>(
+                  value: false,
+                  label: Text('All (${notifications.length})'),
+                ),
+                ButtonSegment<bool>(
+                  value: true,
+                  label: Text(
+                    'Unread (${notifications.where((item) => !item.isRead).length})',
+                  ),
+                ),
+              ],
+              selected: <bool>{_onlyUnread},
+              onSelectionChanged: (selection) =>
+                  setState(() => _onlyUnread = selection.first),
+            ),
+            const SizedBox(height: 12),
+          ],
           if (notifications.isEmpty)
             const EmptyState(
               icon: Icons.notifications_none_rounded,
@@ -116,8 +140,14 @@ class _NotificationsPageState extends State<NotificationsPage> {
                   'Background message registration and notification actions '
                   'are not configured in this build.',
             )
+          else if (visibleNotifications.isEmpty)
+            const EmptyState(
+              icon: Icons.mark_email_read_outlined,
+              title: 'No unread notifications',
+              message: 'You are all caught up.',
+            )
           else
-            for (final item in notifications)
+            for (final item in visibleNotifications)
               Padding(
                 padding: const EdgeInsets.only(bottom: 9),
                 child: SurfaceCard(

@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 
-const Color brandBlue = Color(0xFF1769AA);
-const Color brandNavy = Color(0xFF102A43);
-const Color pageBackground = Color(0xFFF4F7FB);
+const Color brandBlue = Color(0xFF0F766E);
+const Color brandNavy = Color(0xFF163B3A);
+const Color pageBackground = Color(0xFFF7FAF9);
 const Color successGreen = Color(0xFF16865B);
 const Color warningAmber = Color(0xFF9A6A12);
 
 class AppTheme {
   static ThemeData light() {
     final scheme = ColorScheme.fromSeed(
-      seedColor: brandBlue,
+      seedColor: const Color(0xFF0F766E),
       brightness: Brightness.light,
     );
 
@@ -17,6 +17,7 @@ class AppTheme {
       useMaterial3: true,
       colorScheme: scheme,
       scaffoldBackgroundColor: pageBackground,
+      fontFamily: 'Plus Jakarta Sans',
       appBarTheme: const AppBarTheme(
         backgroundColor: Colors.white,
         foregroundColor: brandNavy,
@@ -54,9 +55,20 @@ class AppTheme {
           textStyle: const TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
+      cardTheme: CardThemeData(
+        color: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: const BorderSide(color: Color(0xFFE3ECE9)),
+        ),
+      ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: Colors.white,
-        indicatorColor: const Color(0xFFDCEEFF),
+        indicatorColor: const Color(0xFFD8F1ED),
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
         labelTextStyle: MaterialStateProperty.resolveWith<TextStyle>((states) {
           return TextStyle(
             fontSize: 11,
@@ -71,18 +83,49 @@ class AppTheme {
 
   static ThemeData dark() {
     final scheme = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF74B8F0),
+      seedColor: const Color(0xFF0F766E),
       brightness: Brightness.dark,
     );
 
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor: const Color(0xFF101820),
+      scaffoldBackgroundColor: const Color(0xFF020617),
+      fontFamily: 'Plus Jakarta Sans',
       appBarTheme: const AppBarTheme(
-        backgroundColor: Color(0xFF17232E),
+        backgroundColor: Color(0xFF0F172A),
         foregroundColor: Colors.white,
         elevation: 0,
+        surfaceTintColor: Colors.transparent,
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: const Color(0xFF111827),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide.none,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: Color(0xFF334155)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: Color(0xFF0F766E), width: 1.4),
+        ),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 15,
+        ),
+      ),
+      cardTheme: CardThemeData(
+        color: const Color(0xFF0F172A),
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: const BorderSide(color: Color(0xFF1E293B)),
+        ),
       ),
     );
   }

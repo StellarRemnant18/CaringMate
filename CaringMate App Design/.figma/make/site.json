@@ -1,0 +1,10 @@
+{
+  "description": "A personal health and wellness app for tracking health data, medications, hydration, and activities, with emergency support and nearby hospital discovery.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

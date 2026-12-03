@@ -16,8 +16,10 @@ class PageHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 18),
+      padding: const EdgeInsets.only(bottom: 16),
       child: Row(
         children: [
           Expanded(
@@ -27,15 +29,19 @@ class PageHeader extends StatelessWidget {
                 Text(
                   title,
                   style: TextStyle(
-                    fontSize: 25,
-                    color: Theme.of(context).colorScheme.onSurface,
+                    fontSize: 18,
+                    letterSpacing: -0.25,
+                    color: colors.onSurface,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   subtitle,
-                  style: const TextStyle(fontSize: 12, color: Colors.black54),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: colors.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
@@ -123,7 +129,7 @@ class SurfaceCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         side: BorderSide(
           color: Theme.of(context).brightness == Brightness.dark
-              ? const Color(0xFF344653)
+              ? const Color(0xFF1E293B)
               : const Color(0xFFE8EEF5),
         ),
       ),
@@ -140,10 +146,21 @@ class StatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = positive ? successGreen : warningAmber;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final color = positive
+        ? isDark
+            ? const Color(0xFF6EE7B7)
+            : successGreen
+        : isDark
+            ? const Color(0xFFFCD34D)
+            : warningAmber;
     final background = positive
-        ? const Color(0xFFE7F7EF)
-        : const Color(0xFFFFF4DB);
+        ? isDark
+            ? const Color(0xFF064E3B)
+            : const Color(0xFFE7F7EF)
+        : isDark
+            ? const Color(0xFF451A03)
+            : const Color(0xFFFFF4DB);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
@@ -213,25 +230,26 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return SurfaceCard(
       child: Column(
         children: [
-          Icon(icon, size: 42, color: brandBlue),
+          Icon(icon, size: 42, color: colors.primary),
           const SizedBox(height: 12),
           Text(
             title,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.w800,
               fontSize: 16,
-              color: brandNavy,
+              color: colors.onSurface,
             ),
           ),
           const SizedBox(height: 6),
           Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.black54, height: 1.4),
+            style: TextStyle(color: colors.onSurfaceVariant, height: 1.4),
           ),
           if (action != null) ...[const SizedBox(height: 12), action!],
         ],
@@ -260,6 +278,7 @@ class HealthMetricCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return SurfaceCard(
       padding: const EdgeInsets.all(13),
       child: Column(
@@ -276,7 +295,11 @@ class HealthMetricCard extends StatelessWidget {
                 child: Icon(icon, color: color, size: 20),
               ),
               const Spacer(),
-              const Icon(Icons.more_horiz, color: Colors.black38, size: 19),
+              Icon(
+                Icons.more_horiz,
+                color: colors.onSurfaceVariant,
+                size: 19,
+              ),
             ],
           ),
           const Spacer(),
@@ -285,7 +308,7 @@ class HealthMetricCard extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: Theme.of(context).colorScheme.onSurface,
+              color: colors.onSurface,
               fontSize: 22,
               fontWeight: FontWeight.w900,
             ),
@@ -293,7 +316,7 @@ class HealthMetricCard extends StatelessWidget {
           Text(
             unit,
             style: TextStyle(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              color: colors.onSurfaceVariant,
               fontSize: 10,
             ),
           ),
@@ -303,7 +326,7 @@ class HealthMetricCard extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: Theme.of(context).colorScheme.onSurface,
+              color: colors.onSurface,
               fontSize: 11,
               fontWeight: FontWeight.w700,
             ),
@@ -312,7 +335,7 @@ class HealthMetricCard extends StatelessWidget {
             const SizedBox(height: 3),
             Text(
               caption!,
-              style: const TextStyle(fontSize: 9, color: Colors.black45),
+              style: TextStyle(fontSize: 9, color: colors.onSurfaceVariant),
             ),
           ],
         ],

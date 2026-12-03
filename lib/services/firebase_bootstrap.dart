@@ -10,11 +10,14 @@ import 'package:flutter/foundation.dart';
 import '../core/app_state.dart';
 import '../models/app_models.dart';
 import '../firebase_options.dart';
+import 'local_notification_service.dart';
+import 'reminder_scheduler.dart';
 
 class FirebaseBootstrap {
   FirebaseBootstrap._();
 
   static bool _initialized = false;
+  static bool _diagnosticsEnabled = true;
   static bool get isInitialized => _initialized;
 
   static Future<void> initialize(AppController controller) async {
@@ -26,15 +29,35 @@ class FirebaseBootstrap {
     } catch (error, stackTrace) {
       debugPrint('Firebase Core initialization failed: $error');
       debugPrintStack(stackTrace: stackTrace);
-      return;
+    }
+
+    await _initializeLocalNotifications(controller);
+
+    if (!_initialized) return;
+
+    try {
+      await setDiagnosticsCollectionEnabled(controller.diagnosticsEnabled);
+    } catch (error) {
+      debugPrint('Diagnostics collection setup warning: $error');
     }
 
     await _initializeAppCheck();
     _initializeCrashlytics();
-    await _initializePerformance();
     await _initializeRemoteConfig();
     await _initializeMessaging(controller);
-    await logEvent('caringmate_app_initialized');
+    await logEvent('carelder_app_initialized');
+  }
+
+  static Future<void> _initializeLocalNotifications(
+    AppController controller,
+  ) async {
+    try {
+      await LocalNotificationService.instance.initialize();
+      await ReminderScheduler.instance.synchronizeAll(controller);
+    } catch (error, stackTrace) {
+      debugPrint('Local reminders setup warning: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
   }
 
   static Future<void> _initializeAppCheck() async {
@@ -58,11 +81,20 @@ class FirebaseBootstrap {
     }
   }
 
-  static Future<void> _initializePerformance() async {
+  static Future<void> setDiagnosticsCollectionEnabled(bool enabled) async {
+    if (!_initialized) return;
+    _diagnosticsEnabled = enabled;
     try {
-      await FirebasePerformance.instance.setPerformanceCollectionEnabled(true);
+      await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(enabled);
+      await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
+        enabled,
+      );
+      await FirebasePerformance.instance.setPerformanceCollectionEnabled(
+        enabled,
+      );
     } catch (error) {
-      debugPrint('Performance setup warning: $error');
+      debugPrint('Firebase diagnostics preference failed: $error');
+      rethrow;
     }
   }
 
@@ -89,7 +121,8 @@ class FirebaseBootstrap {
         final title = message.notification?.title ?? 'New notification';
         final body =
             message.notification?.body ??
-            'A new message was received by CaringMate.';
+            'A new message was received by CARELDER.';
+
         controller.addNotification(
           AppNotification(
             id:
@@ -114,7 +147,8 @@ class FirebaseBootstrap {
     String name, {
     Map<String, Object>? parameters,
   }) async {
-    if (!_initialized) return;
+    if (!_initialized || !_diagnosticsEnabled) return;
+
     try {
       await FirebaseAnalytics.instance.logEvent(
         name: name,

@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 import '../core/app_state.dart';
@@ -5,6 +6,8 @@ import '../models/auth_user.dart';
 import '../services/auth_service.dart';
 import '../services/firebase_auth_service.dart';
 import '../services/firebase_bootstrap.dart';
+import '../services/user_profile_service.dart';
+import '../widgets/caring_mate_brand.dart';
 import 'app_shell.dart';
 import 'sign_in_page.dart';
 
@@ -20,9 +23,15 @@ class AuthGate extends StatefulWidget {
 
 class _AuthGateState extends State<AuthGate> {
   AuthService? _authService;
+  UserProfileService? _profileService;
+
   int _streamVersion = 0;
   bool _isRetryingFirebase = false;
+  bool _isCreatingProfile = false;
   String? _firebaseError;
+  String? _profileError;
+  String? _profileUid;
+  Future<void>? _profileFuture;
 
   AuthService get _service =>
       _authService ??= widget.authService ?? FirebaseAuthService();
@@ -57,10 +66,58 @@ class _AuthGateState extends State<AuthGate> {
     }
   }
 
+  Future<void> _ensureProfile(AuthUser user) async {
+    final uid = user.uid;
+
+    if (uid == null || uid.isEmpty) {
+      throw StateError('The authenticated user has no Firebase UID.');
+    }
+
+    if (_profileUid != uid) {
+      _profileUid = uid;
+      _profileFuture = null;
+      _profileError = null;
+    }
+
+    try {
+    _profileFuture ??=
+    (_profileService ??= UserProfileService()).ensureUserProfile(user);
+
+      await _profileFuture;
+    } catch (_) {
+      _profileFuture = null;
+      rethrow;
+    }
+  }
+
+  Future<void> _retryProfile(AuthUser user) async {
+    setState(() {
+      _isCreatingProfile = true;
+      _profileError = null;
+      _profileFuture = null;
+    });
+
+    try {
+      await _ensureProfile(user);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _profileError =
+            'Your profile could not be saved. Check your internet connection '
+            'and Firestore rules, then try again.';
+      });
+    } finally {
+      if (mounted) {
+        setState(() => _isCreatingProfile = false);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final initialized =
         widget.firebaseInitialized ?? FirebaseBootstrap.isInitialized;
+
     if (!initialized) {
       return _FirebaseUnavailablePage(
         isRetrying: _isRetryingFirebase,
@@ -78,24 +135,135 @@ class _AuthGateState extends State<AuthGate> {
             onRetry: () => setState(() => _streamVersion++),
           );
         }
+
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return Scaffold(
-            body: Center(
-              child: Semantics(
-                label: 'Checking sign-in status',
-                child: CircularProgressIndicator(),
-              ),
-            ),
+          return const _LoadingPage(
+            message: 'Checking sign-in status',
           );
         }
 
         final user = snapshot.data;
+
         if (user == null) {
+          _profileUid = null;
+          _profileFuture = null;
+          _profileError = null;
           return SignInPage(authService: _service);
         }
 
-        return AppShell(user: user, authService: _service);
+        // Preserve injected authentication services used by tests.
+        if (widget.authService != null) {
+          return AppShell(user: user, authService: _service);
+        }
+
+        return FutureBuilder<void>(
+          future: _ensureProfile(user),
+          builder: (context, profileSnapshot) {
+            if (profileSnapshot.connectionState != ConnectionState.done) {
+              return const _LoadingPage(
+                message: 'Setting up your CaringMate profile',
+              );
+            }
+
+            if (profileSnapshot.hasError) {
+              return _ProfileCreationErrorPage(
+                isRetrying: _isCreatingProfile,
+                errorMessage: _profileError,
+                onRetry: _isCreatingProfile
+                    ? null
+                    : () => _retryProfile(user),
+              );
+            }
+
+            return AppShell(user: user, authService: _service);
+          },
+        );
       },
+    );
+  }
+}
+
+class _LoadingPage extends StatelessWidget {
+  const _LoadingPage({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const CaringMateWordmark(),
+              const SizedBox(height: 28),
+              const CircularProgressIndicator(),
+              const SizedBox(height: 16),
+              Text(message),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ProfileCreationErrorPage extends StatelessWidget {
+  const _ProfileCreationErrorPage({
+    required this.isRetrying,
+    required this.errorMessage,
+    required this.onRetry,
+  });
+
+  final bool isRetrying;
+  final String? errorMessage;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.cloud_off_outlined, size: 52),
+                const SizedBox(height: 16),
+                Text(
+                  'Profile setup failed',
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  errorMessage ??
+                      'Your account is signed in, but CaringMate could not '
+                          'create your cloud profile. Check your connection '
+                          'and try again.',
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 20),
+                FilledButton.icon(
+                  onPressed: onRetry,
+                  icon: isRetrying
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Icon(Icons.refresh),
+                  label: Text(isRetrying ? 'Retrying...' : 'Retry profile setup'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
