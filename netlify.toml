@@ -1,0 +1,4 @@
+# Publish the static CaringMate landing page. The Flutter app in this repo is not built here.
+[build]
+  publish = "site"
+  command = ""
