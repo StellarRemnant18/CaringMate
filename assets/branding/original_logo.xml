@@ -1,0 +1,19 @@
+<svg xmlns="http://w3.org" viewBox="0 0 100 100" width="100" height="100">
+  <!-- Dark Outer Background -->
+  <rect width="100" height="100" fill="#132226" />
+  
+  <!-- Rounded Teal App Icon Container -->
+  <rect x="16" y="16" width="68" height="68" rx="18" fill="#154D47" stroke="#366E67" stroke-width="2.5" />
+  
+  <!-- Mint Green Heart Outline -->
+  <path d="M 50 67 C 50 67 28 53 28 40 C 28 32 34 27 41 27 C 45.5 27 48.5 29.5 50 32.5 C 51.5 29.5 54.5 27 59 27 C 66 27 72 32 72 40 C 72 53 50 67 50 67 Z" 
+        fill="none" stroke="#64F0C8" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+        
+  <!-- White Heartbeat Pulse Line -->
+  <polyline points="35,44 42,44 45,38 50,51 54,41 57,44 65,44" 
+            fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+            
+  <!-- White Curved Accent Line Below Heart -->
+  <path d="M 36 72 Q 50 77 64 72" 
+        fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" />
+</svg>
